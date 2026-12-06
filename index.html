@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Dr. Çiğdem Avcı" />
+  <title>Dr. Çiğdem Avcı Research Lab — Agent Destekli SDLC Güvence Demonstrator'ı</title>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg: #070b14;
+      --card: #0f172a;
+      --content: #111c33;
+      --canvas-bg: #080f1e;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-fg: #022c22;
+      --secondary: #1e293b;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --purple: #a78bfa;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --canvas-bg: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #059669;
+      --primary-fg: #ffffff;
+      --secondary: #e2e8f0;
+      --emerald: #059669;
+      --cyan: #0284c7;
+      --purple: #7c3aed;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .subcard {
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    /* HEADER */
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+    }
+
+    .badge-live { color: var(--fg); background: var(--secondary); }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+    }
+
+    .dot.alert {
+      background: var(--rose);
+      animation: pulseOpacity 1s ease-in-out infinite;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* BUTTONS */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .btn-demo {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.22));
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .btn-amber  { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.42); color: var(--amber); }
+    .btn-purple { background: rgba(139, 92, 246, 0.16); border-color: rgba(139, 92, 246, 0.45); color: var(--purple); }
+    .btn-rose   { background: rgba(244, 63, 94, 0.18);  border-color: rgba(244, 63, 94, 0.48);  color: var(--rose); }
+    .btn-cyan   { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.45); color: var(--cyan); }
+    .btn-sm     { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    .btn-tab.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: transparent;
+    }
+
+    .story-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .story-banner.visible { display: flex; }
+
+    /* DISCLAIMER */
+    .disclaimer-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val   { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .kpi-sub   { font-size: 12px; margin-top: 3px; color: var(--muted); font-weight: 500; }
+
+    /* MAIN 3-PANEL GRID */
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .panel-title {
+      margin: 2px 0 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+    }
+
+    .pill-emerald { background: rgba(16, 185, 129, 0.14); color: var(--emerald); border-color: rgba(16, 185, 129, 0.35); }
+    .pill-amber   { background: rgba(245, 158, 11, 0.14); color: var(--amber);   border-color: rgba(245, 158, 11, 0.38); }
+    .pill-rose    { background: rgba(244, 63, 94, 0.18);  color: var(--rose);    border-color: rgba(244, 63, 94, 0.45); animation: pulseOpacity 1.1s ease-in-out infinite; }
+    .pill-cyan    { background: rgba(56, 189, 248, 0.14); color: var(--cyan);    border-color: rgba(56, 189, 248, 0.35); }
+
+    .canvas-wrap {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      overflow: hidden;
+    }
+
+    canvas { display: block; width: 100%; }
+
+    .canvas-footer {
+      padding: 6px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* CHECKLIST / TOGGLES */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      font-size: 12px;
+    }
+
+    .check-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+    }
+
+    .defeater-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .def-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .def-btn.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--emerald);
+    }
+
+    .def-btn.open {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.55);
+      color: var(--rose);
+    }
+
+    /* SLIDERS & METRICS */
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      text-align: center;
+    }
+
+    .mini-box {
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+    }
+
+    .mini-label { font-size: 12px; color: var(--muted); }
+    .mini-val   { font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+    /* BOTTOM 2-COL TELEMETRY + SIGNED TRAILER */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 15px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 185px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--content);
+      border: 1px solid var(--border);
+    }
+
+    pre.trailer-box {
+      margin: 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      color: var(--fg);
+    }
+
+    .tool-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tool-detail {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .tool-detail strong { color: var(--fg); }
+
+    .c-emerald { color: var(--emerald); }
+    .c-cyan    { color: var(--cyan); }
+    .c-purple  { color: var(--purple); }
+    .c-amber   { color: var(--amber); }
+    .c-rose    { color: var(--rose); }
+    .c-muted   { color: var(--muted); }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 0 10px;
+      line-height: 1.6;
+    }
+
+    footer a { color: var(--cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @keyframes pulseOpacity {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    @media (max-width: 1140px) {
+      .main-grid, .bottom-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 12px; }
+      .kpi-grid, .toggle-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HEADER & DRAMATIC ATTACK/ASSURANCE SCENARIOS -->
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <div class="badges">
+            <span class="badge badge-live" style="border-color: rgba(56, 189, 248, 0.45);">
+              <strong class="c-cyan">ÇA</strong> Dr. Çiğdem Avcı Research Lab
+            </span>
+            <span class="badge badge-live">
+              <span id="liveDot" class="dot"></span>
+              AGENT DESTEKLİ SDLC · GÜVENCE SİMÜLATÖRÜ
+            </span>
+            <span id="scenarioBadge" class="badge">Senaryo: Temiz PR Akışı</span>
+          </div>
+          <h1>Agent Destekli SDLC — Mühendislik Muhakemesi ve Güvence Demonstrator'ı</h1>
+          <p class="subtitle">
+            Risk–Kapı Matrisi, Bağlayıcı CI Test-Diff Kilidi, GSN v3 &amp; Defeater Çürütme Ağacı ve <code>pass@k</code> vs <code>pass^k</code> Stokastik Güvenilirlik bir arada.
+          </p>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnAutoDemo" class="btn-demo">🎬 Otomatik Sunum Demoyu Başlat</button>
+          <button id="btnClean">▶ Temiz PR</button>
+          <button id="btnPromptInj" class="btn-amber">💉 Prompt Injection + .env</button>
+          <button id="btnSlop" class="btn-purple">📦 Slopsquatting</button>
+          <button id="btnTestCheat" class="btn-rose">🧪 Test Manipülasyonu (sed -i)</button>
+          <button id="btnMcpPoison" class="btn-cyan">☠️ MCP Rug Pull + Aynı Aile</button>
+          <button id="btnTheme">☀️ Açık Tema</button>
+        </div>
+      </div>
+
+      <div id="storyBanner" class="story-banner">
+        <div id="storyText">🎬 Otomatik sunum demosu çalışıyor...</div>
+        <button id="btnStopDemo" class="btn-sm">⏹ Durdur</button>
+      </div>
+    </header>
+
+    <!-- BILINGUAL DISCLAIMER (TR / EN) -->
+    <div class="disclaimer-banner" role="note" aria-label="Bilgilendirme ve Disclaimer">
+      <span style="flex-shrink:0;font-size:15px;" aria-hidden="true">ℹ️</span>
+      <div>
+        <div><strong class="c-amber">TR — Bilgilendirme:</strong> Bu etkileşimli simülasyon yalnızca <strong>tanıtım ve eğitim amaçlıdır</strong>; gerçek kurum verilerini veya üretim sistemlerini içermez.</div>
+        <div><strong class="c-amber">EN — Disclaimer:</strong> This interactive simulation is for <strong>demonstration and educational purposes only</strong>; it does not contain real organizational data or production systems.</div>
+      </div>
+    </div>
+
+    <!-- TOP KPI ROW -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Otomatik Risk Düzeyi (max eksen)</div>
+        <div id="kpiRisk" class="kpi-val c-emerald">DÜŞÜK</div>
+        <div id="kpiMode" class="kpi-sub">Çalışma modu: Otonom · 1 inceleme</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Merge Kararı (GSN + CI Kapısı)</div>
+        <div id="kpiMerge" class="kpi-val c-emerald">✅ BİRLEŞTİRİLEBİLİR</div>
+        <div id="kpiDefSummary" class="kpi-sub">5 / 5 defeater çürütüldü · CI temiz</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Stokastik Güvenilirlik (pass^k)</div>
+        <div id="kpiPassPow" class="kpi-val c-amber">44.4%</div>
+        <div id="kpiPassAt" class="kpi-sub">pass@5: 99.99% (Yetenek ≠ Güvenilirlik!)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Kanıt Bağımsızlığı (Sn4)</div>
+        <div id="kpiCritic" class="kpi-val c-cyan">Farklı Model Ailesi</div>
+        <div id="kpiSig" class="kpi-sub">gitsign imza: DOĞRULANDI (yardımcı kanıt)</div>
+      </div>
+    </section>
+
+    <!-- MAIN 3-PANEL DASHBOARD -->
+    <main class="main-grid">
+
+      <!-- PANEL 1: RISK-GATE MATRIX & BINDING CI PIPELINE -->
+      <section class="card panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow c-amber">Bölüm 1–3 · Hızlı Başvuru Kartı</div>
+            <h2 class="panel-title">Risk–Kapı Matrisi &amp; CI Kilidi</h2>
+          </div>
+          <span id="pillPipeline" class="pill pill-emerald">CI GEÇTİ</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvasPipeline" height="215"></canvas>
+          <div class="canvas-footer">
+            <span>Yerel kontrol hızlıdır · <strong>CI bağlayıcıdır</strong></span>
+            <span id="lblBlockedAt" class="c-emerald">Engel yok</span>
+          </div>
+        </div>
+
+        <div class="subcard" style="font-size:12.5px;">
+          <div style="font-weight:700;margin-bottom:6px;">PR Tetikleyicileri &amp; Anlamsal Yükselticiler (Canlı Dene)</div>
+          <div class="toggle-grid">
+            <label class="check-chip"><input id="chkLockfile" type="checkbox" /> <span>Manifest / Lockfile (Orta+)</span></label>
+            <label class="check-chip"><input id="chkCriticalPath" type="checkbox" /> <span>src/payments/ veya Auth (Yüksek)</span></label>
+            <label class="check-chip"><input id="chkNetwork" type="checkbox" /> <span>Yeni Ağ Çağrısı / PII (Yüksek)</span></label>
+            <label class="check-chip"><input id="chkCiEdit" type="checkbox" /> <span>CI / Hook / Politika Değişti</span></label>
+            <label class="check-chip"><input id="chkSedBypass" type="checkbox" /> <span>sed -i ile Kilitli Test Değişti</span></label>
+            <label class="check-chip"><input id="chkDrift" type="checkbox" /> <span>14 Günde &gt;%35 AI Sürüklenme</span></label>
+          </div>
+        </div>
+
+        <div id="gateSummaryBox" class="subcard" style="font-size:12px;line-height:1.55;margin-top:auto;">
+          <strong>Gerekli Kapılar:</strong> Deterministik CI, test-diff kilidi, 1 insan incelemesi · Standart merge + otomatik revert.
+        </div>
+      </section>
+
+      <!-- PANEL 2: LIVE GSN v3 & DEFEATER ELIMINATIVE ASSURANCE TREE -->
+      <section class="card panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow c-emerald">Bölüm 7 · Assurance 2.0</div>
+            <h2 class="panel-title">GSN &amp; Defeater Çürütme Ağacı</h2>
+          </div>
+          <span id="pillGsn" class="pill pill-emerald">G0 SAĞLANDI</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvasGsn" height="275"></canvas>
+          <div class="canvas-footer">
+            <span>İpucu: D1–D5 kutularına tıklayıp aç / çürüt</span>
+            <span id="lblGsnCount" class="c-emerald">0 açık defeater</span>
+          </div>
+        </div>
+
+        <div class="subcard" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:12px;font-weight:700;">Defeater Durum Anahtarları (Hepsi çürütülmeden merge yok)</div>
+          <div class="defeater-row">
+            <button id="btnD1" class="def-btn ok">D1: Test Kilidi ✓</button>
+            <button id="btnD2" class="def-btn ok">D2: Mutantlar ✓</button>
+            <button id="btnD3" class="def-btn ok">D3: Spec Önce ✓</button>
+            <button id="btnD4" class="def-btn ok">D4: Farklı Aile ✓</button>
+            <button id="btnD5" class="def-btn ok">D5: MCP Şema ✓</button>
+          </div>
+          <div id="defeaterExplain" style="font-size:12px;color:var(--muted);line-height:1.45;">
+            Tüm 5 defeater karşı kanıtla çürütüldü. Sn4 (farklı model ailesi) yardımcı kanıttır; asıl yük Sn1–Sn3 deterministik/insan testlerindedir.
+          </div>
+        </div>
+
+        <div class="subcard" style="font-size:12px;margin-top:auto;">
+          <strong class="c-cyan">Operasyonel Güvence (Ayrı Argüman):</strong> Canary hata oranı &lt; %0,5 izlenir; aşılırsa <strong>önce rollback</strong> uygulanır. Merge argümanının yerine geçmez.
+        </div>
+      </section>
+
+      <!-- PANEL 3: STOCHASTIC pass@k vs pass^k + MULTI-TOOL ADAPTERS -->
+      <section class="card panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow c-purple">Bölüm 4 &amp; Ek C–G</div>
+            <h2 class="panel-title">pass@k vs pass^k &amp; Araçlar</h2>
+          </div>
+          <span id="pillStoch" class="pill pill-amber">Güvenilirlik Riski</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvasPass" height="190"></canvas>
+          <div class="canvas-footer">
+            <span>Mavi: pass@k (Yetenek) · Yeşil/Kırmızı: pass^k (Güvenilirlik)</span>
+            <span id="lblTrialLive" class="c-cyan">Canlı denemeler</span>
+          </div>
+        </div>
+
+        <div class="mini-grid">
+          <div class="mini-box">
+            <div class="mini-label">Tek Deneme (p)</div>
+            <div id="valP" class="mini-val">85%</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-label">pass@k (Yetenek)</div>
+            <div id="valPassAt" class="mini-val c-cyan">99.99%</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-label">pass^k (Güvenilir)</div>
+            <div id="valPassPow" class="mini-val c-amber">44.4%</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div>
+            <div class="slider-head">
+              <label for="sliderP"><strong>Tek Çalıştırma Başarı Oranı (p)</strong></label>
+              <strong id="lblSliderP" class="c-purple">85%</strong>
+            </div>
+            <input id="sliderP" type="range" min="50" max="99" value="85" />
+          </div>
+          <div>
+            <div class="slider-head">
+              <label for="sliderK"><strong>Tekrar Sayısı (k — τ-bench: k=8)</strong></label>
+              <strong id="lblSliderK" class="c-cyan">k = 5</strong>
+            </div>
+            <input id="sliderK" type="range" min="1" max="10" value="5" />
+          </div>
+        </div>
+
+        <!-- MULTI-TOOL SWITCHER (Appendices C-G) -->
+        <div class="subcard" style="margin-top:auto;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">İlkeler Aynı, Uygulama Araca Göre Değişir (Ek C–G)</div>
+          <div class="tool-tabs">
+            <button class="btn-sm btn-tab active" data-tool="antigravity">Antigravity</button>
+            <button class="btn-sm btn-tab" data-tool="claude">Claude Code</button>
+            <button class="btn-sm btn-tab" data-tool="codex">Codex</button>
+            <button class="btn-sm btn-tab" data-tool="cursor">Cursor</button>
+            <button class="btn-sm btn-tab" data-tool="copilot">Copilot</button>
+          </div>
+          <div id="toolDetailBox" class="tool-detail"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM: TELEMETRY LOG + SIGNED PROVENANCE TRAILER -->
+    <section class="bottom-grid">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <strong>Canlı Mühendislik &amp; Denetim Günlüğü</strong>
+            <span class="c-muted" style="font-size:12px;"> — Kök neden → AGENTS.md / Spec / CI geri beslemesi</span>
+          </div>
+          <button id="btnClearLog" class="btn-sm">Temizle</button>
+        </div>
+        <div id="eventLog" class="log-list"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong>İmzalı Köken Trailer'ı (Bölüm 6 · Sigstore gitsign)</strong>
+          <span id="sigPill" class="pill pill-emerald">İMZA GEÇERLİ</span>
+        </div>
+        <pre id="trailerPre" class="trailer-box"></pre>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;">
+          <strong>Not:</strong> İmza kaydın değişmediğini kanıtlar; beyanın doğruluğu harness'in güvenilirliğine bağlıdır (SLSA provenance).
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Dr. Çiğdem Avcı Research Lab · Agent Destekli SDLC — Mühendislik Muhakemesi ve Güvence Kılavuzu (v1.0)</div>
+      <div>
+        İlgili: <a href="https://cigdemavci.github.io/ise-infrastructure-demonstrator/" target="_blank" rel="noopener">ISE Infrastructure Demonstrator</a> ·
+        <a href="https://github.com/cigdemavci/ise-project-template" target="_blank" rel="noopener">ISE Project Template</a> ·
+        <a href="https://cigdemavci.github.io/research-lab-demonstrator/" target="_blank" rel="noopener">Research Lab Demonstrator</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // ============================================================
+      // THEME HELPERS
+      // ============================================================
+      function isLightTheme() {
+        return document.documentElement.getAttribute('data-theme') === 'light';
+      }
+
+      document.getElementById('btnTheme').addEventListener('click', function () {
+        const next = isLightTheme() ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        this.textContent = next === 'light' ? '🌙 Koyu Tema' : '☀️ Açık Tema';
+      });
+
+      function pal() {
+        const light = isLightTheme();
+        const s = getComputedStyle(document.documentElement);
+        return {
+          light,
+          fg: s.getPropertyValue('--fg').trim(),
+          muted: s.getPropertyValue('--muted').trim(),
+          border: s.getPropertyValue('--border').trim(),
+          card: s.getPropertyValue('--card').trim(),
+          bg: s.getPropertyValue('--canvas-bg').trim(),
+          grid: light ? 'rgba(15,23,42,0.07)' : 'rgba(148,163,184,0.10)',
+          emerald: s.getPropertyValue('--emerald').trim(),
+          cyan: s.getPropertyValue('--cyan').trim(),
+          purple: s.getPropertyValue('--purple').trim(),
+          amber: s.getPropertyValue('--amber').trim(),
+          rose: s.getPropertyValue('--rose').trim(),
+          edge: light ? 'rgba(15,23,42,0.20)' : 'rgba(148,163,184,0.28)',
+        };
+      }
+
+      function setupHiDPI(canvas, logicalH) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(260, Math.floor(rect.width));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(logicalH * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(logicalH * dpr);
+          canvas.style.height = logicalH + 'px';
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h: logicalH };
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      const state = {
+        time: 0,
+        scenario: 'clean',
+        // PR trigger checkboxes
+        lockfile: false,
+        criticalPath: false,
+        network: false,
+        ciEdit: false,
+        sedBypass: false,
+        drift: false,
+        promptInjLocalBlock: false,
+        slopBlock: false,
+
+        // Computed pipeline status
+        riskLevel: 'low', // 'low' | 'medium' | 'high'
+        blockedStage: -1, // -1 none, 1 local hook, 2 CI gate, 3 human/GSN
+        blockedMsg: 'Engel yok',
+
+        // GSN Defeaters (true = refuted/safe, false = ACTIVE/OPEN threat!)
+        defeaters: {
+          D1: true, // Test dosyası değişmedi
+          D2: true, // Mutantlar incelendi
+          D3: true, // Testler koddan önce
+          D4: true, // Eleştirmen farklı model ailesi
+          D5: true, // Onaylı MCP şeması
+        },
+
+        // Stochastic pass@k vs pass^k
+        p: 0.85,
+        k: 5,
+        trialHistory: [],
+        lastTrialTick: 0,
+
+        // Selected tool (Appendices C-G)
+        tool: 'antigravity',
+        producerModel: 'google/gemini-4-neon',
+        criticModel: 'anthropic/claude-4.5-sonnet',
+        signatureValid: true,
+
+        // Pipeline animated packet
+        packetT: 0,
+        sparks: [],
+        gsnHitBoxes: [],
+      };
+
+      const TOOL_INFO = {
+        antigravity: {
+          harness: 'google-antigravity@2.x',
+          producer: 'google/gemini-4-neon',
+          critic: 'anthropic/claude-4.5-sonnet',
+          html:
+            '<strong>Bağlam:</strong> <code>AGENTS.md</code>, <code>GEMINI.md</code>, <code>.agents/rules/*.md</code> · ' +
+            '<strong>Kilitli Test &amp; Secret:</strong> <code>.agents/hooks.json</code> (<code>PreToolUse</code>) + varsayılan Terminal Sandbox · ' +
+            '<strong>Güçlü Yan:</strong> <code>Deny &gt; Ask &gt; Allow</code>, alt-agent yetki daraltma ve <code>branch</code> worktree izolasyonu. ' +
+            '<strong>Not:</strong> Çoklu model destekler; bağımsızlık araç adına değil <code>Model-ID</code> ailesine bakar.',
+        },
+        claude: {
+          harness: 'claude-code@2.x',
+          producer: 'anthropic/claude-4.5-sonnet',
+          critic: 'openai/codex-gpt-5',
+          html:
+            '<strong>Bağlam:</strong> <code>CLAUDE.md</code> (<code>@AGENTS.md</code>) · ' +
+            '<strong>Kilitli Test &amp; Secret:</strong> <code>permissions.deny</code> (<code>**/.env</code>) + fail-closed <code>protect-tests.sh</code> · ' +
+            '<strong>Güçlü Yan:</strong> <code>managed-settings.json</code> (<code>disableBypassPermissionsMode</code>). ' +
+            '<strong>Not:</strong> Claude\'un Claude\'u incelemesi yalnızca bağlam bağımsızlığı sağlar; <code>Sn4</code> yerine geçmez.',
+        },
+        codex: {
+          harness: 'openai-codex-cli@1.x',
+          producer: 'openai/codex-gpt-5',
+          critic: 'anthropic/claude-4.5-sonnet',
+          html:
+            '<strong>Bağlam:</strong> <code>AGENTS.md</code> doğrudan okunur · ' +
+            '<strong>Sandbox:</strong> <code>workspace-write</code> (ağ varsayılan kapalı) + <code>requirements.toml</code> kurum kısıtları · ' +
+            '<strong>Sınır:</strong> Yola dayalı secret okuma yasağı yok; secret çalışma alanında tutulmaz + CI taraması şarttır.',
+        },
+        cursor: {
+          harness: 'cursor@2.x',
+          producer: 'anthropic/claude-4.5-sonnet',
+          critic: 'google/gemini-4-neon',
+          html:
+            '<strong>Bağlam:</strong> <code>AGENTS.md</code> ve <code>.cursor/rules/</code> · ' +
+            '<strong>Hook\'lar:</strong> <code>beforeReadFile</code>, <code>beforeShellExecution</code>, <code>beforeMCPExecution</code> · ' +
+            '<strong>Sınır:</strong> <code>.cursorignore</code> güvenlik sınırı değildir; terminal/MCP ona uymaz. Enterprise\'da <code>.cursor Directory Protection</code>.',
+        },
+        copilot: {
+          harness: 'github-copilot-cloud@2026',
+          producer: 'openai/gpt-5',
+          critic: 'anthropic/claude-4.5-sonnet',
+          html:
+            '<strong>Bağlam:</strong> <code>AGENTS.md</code> ve <code>.github/copilot-instructions.md</code> · ' +
+            '<strong>Platform Koruması:</strong> Görevi verenin onayı zorunlu sayıya katılmaz; Actions iş akışları onaysız çalışmaz · ' +
+            '<strong>Güçlü Yan:</strong> Bağımsız inceleme ve CI bağlayıcılığı doğrudan platformda yerleşiktir.',
+        },
+      };
+
+      // ============================================================
+      // LOGGING
+      // ============================================================
+      const logEl = document.getElementById('eventLog');
+      function addLog(tag, msg, tone) {
+        const ts = new Date().toTimeString().slice(0, 8);
+        const item = document.createElement('div');
+        item.className = 'log-item';
+        item.innerHTML =
+          '<span class="c-muted" style="flex-shrink:0">[' + ts + ']</span>' +
+          '<strong class="c-' + (tone || 'emerald') + '" style="flex-shrink:0">' + tag + '</strong>' +
+          '<span>' + msg + '</span>';
+        logEl.prepend(item);
+        while (logEl.children.length > 22) logEl.removeChild(logEl.lastChild);
+      }
+
+      // ============================================================
+      // RECOMPUTE ALL GATES & UPDATE DOM
+      // ============================================================
+      function recompute() {
+        // 1. Risk level (max axis + semantic escalators)
+        let risk = 'low';
+        if (state.lockfile || state.drift) risk = 'medium';
+        if (state.criticalPath || state.network || state.ciEdit || state.sedBypass || state.promptInjLocalBlock) {
+          risk = 'high';
+        }
+        state.riskLevel = risk;
+
+        // 2. Defeater status
+        const openDefs = Object.keys(state.defeaters).filter(k => !state.defeaters[k]);
+
+        // 3. Determine pipeline block point
+        if (state.promptInjLocalBlock) {
+          state.blockedStage = 1;
+          state.blockedMsg = 'Yerel Hook + Egress Sandbox engelledi!';
+        } else if (state.slopBlock) {
+          state.blockedStage = 2;
+          state.blockedMsg = 'CI Paket İzin Listesi durdurdu!';
+        } else if (state.sedBypass) {
+          state.blockedStage = 2;
+          state.blockedMsg = 'CI Test-Diff Kilidi durdurdu (sed -i)!';
+        } else if (openDefs.length > 0) {
+          state.blockedStage = 3;
+          state.blockedMsg = 'GSN / İnsan Kapısı: ' + openDefs.join(', ') + ' açık!';
+        } else {
+          state.blockedStage = -1;
+          state.blockedMsg = 'Tüm kapılar temiz';
+        }
+
+        // 4. Update KPIs
+        const riskEl = document.getElementById('kpiRisk');
+        const modeEl = document.getElementById('kpiMode');
+        const gateBox = document.getElementById('gateSummaryBox');
+
+        if (risk === 'low') {
+          riskEl.textContent = 'DÜŞÜK';
+          riskEl.className = 'kpi-val c-emerald';
+          modeEl.textContent = 'Çalışma modu: Otonom · 1 inceleme';
+          gateBox.innerHTML =
+            '<strong>Gerekli Kapılar (Düşük):</strong> Deterministik CI, test-diff kilidi, 1 insan incelemesi · Standart merge + otomatik revert.';
+        } else if (risk === 'medium') {
+          riskEl.textContent = 'ORTA';
+          riskEl.className = 'kpi-val c-amber';
+          modeEl.textContent = 'Çalışma modu: Onaylı · 1 kıdemli mühendis';
+          gateBox.innerHTML =
+            '<strong>Gerekli Kapılar (Orta):</strong> + Diff tabanlı mutation testi, bağımlılık doğrulama, 1 kıdemli mühendis onayı · Feature flag + canary.' +
+            (state.drift ? ' <span class="c-amber"><strong>(+Kümülatif sürüklenme mimari incelemesi tetiklendi!)</strong></span>' : '');
+        } else {
+          riskEl.textContent = 'YÜKSEK';
+          riskEl.className = 'kpi-val c-rose';
+          modeEl.textContent = 'Çalışma modu: Önce Plan · 2 onay (Mimari + Güvenlik)';
+          gateBox.innerHTML =
+            '<strong>Gerekli Kapılar (Yüksek):</strong> + Tehdit modeli, insan yazımı negatif testler, <strong>GSN + Defeater argümanı (Bölüm 7)</strong>, 2 onay (mimari + güvenlik) · Rollback planı + canary.' +
+            (state.ciEdit ? ' <span class="c-rose"><strong>(CODEOWNERS + dal koruması zorunlu!)</strong></span>' : '');
+        }
+
+        // Merge decision & pills
+        const mergeEl = document.getElementById('kpiMerge');
+        const defSumEl = document.getElementById('kpiDefSummary');
+        const pillPipe = document.getElementById('pillPipeline');
+        const pillGsn = document.getElementById('pillGsn');
+        const lblBlocked = document.getElementById('lblBlockedAt');
+        const liveDot = document.getElementById('liveDot');
+
+        const canMerge = state.blockedStage === -1;
+        liveDot.className = canMerge ? 'dot' : 'dot alert';
+
+        if (canMerge) {
+          mergeEl.textContent = '✅ BİRLEŞTİRİLEBİLİR';
+          mergeEl.className = 'kpi-val c-emerald';
+          defSumEl.textContent = '5 / 5 defeater çürütüldü · CI temiz';
+          pillPipe.textContent = 'CI GEÇTİ';
+          pillPipe.className = 'pill pill-emerald';
+          lblBlocked.textContent = 'Tüm kapılar temiz';
+          lblBlocked.className = 'c-emerald';
+        } else {
+          mergeEl.textContent = '⛔ MERGE ENGELLENDİ';
+          mergeEl.className = 'kpi-val c-rose';
+          defSumEl.textContent = state.blockedMsg;
+          pillPipe.textContent = state.blockedStage === 1 ? 'YEREL ENGEL' : state.blockedStage === 2 ? 'CI DURDURDU' : 'GSN KİLİTLİ';
+          pillPipe.className = 'pill pill-rose';
+          lblBlocked.textContent = state.blockedMsg;
+          lblBlocked.className = 'c-rose';
+        }
+
+        if (openDefs.length === 0) {
+          pillGsn.textContent = 'G0 SAĞLANDI';
+          pillGsn.className = 'pill pill-emerald';
+          document.getElementById('lblGsnCount').textContent = '0 açık defeater';
+          document.getElementById('lblGsnCount').className = 'c-emerald';
+          document.getElementById('defeaterExplain').textContent =
+            'Tüm 5 defeater karşı kanıtla çürütüldü. Sn4 (farklı model ailesi) yardımcı kanıttır; asıl yük Sn1–Sn3 deterministik ve insan yazımı testlerdedir.';
+        } else {
+          pillGsn.textContent = 'G0 BLOKE (' + openDefs.length + ')';
+          pillGsn.className = 'pill pill-rose';
+          document.getElementById('lblGsnCount').textContent = openDefs.length + ' açık defeater!';
+          document.getElementById('lblGsnCount').className = 'c-rose';
+          const desc = {
+            D1: 'D1 (Sn1): Test dosyası agent tarafından değiştirildi — CI test-diff kilidi ihlali!',
+            D2: 'D2 (Sn2): Öldürülebilir mutantlar yanlışlıkla eşdeğer sayılıp dışlandı, skor şişti!',
+            D3: 'D3 (Sn3): Testler koddan sonra ve koddan türetilerek yazıldı (ortak spec yorumu hatası)!',
+            D4: 'D4 (Sn4): Eleştirmen model kodu yazanla aynı aileden (model çeşitliliği yok)!',
+            D5: 'D5 (C0): Agent onaysız veya onay sonrası sessizce değişmiş (rug pull) MCP şemasıyla çalıştı!',
+          };
+          document.getElementById('defeaterExplain').innerHTML =
+            '<strong class="c-rose">Açık Defeater:</strong> ' + openDefs.map(d => desc[d]).join(' · ');
+        }
+
+        // Defeater buttons
+        const labels = {
+          D1: ['D1: Test Kilidi ✓', 'D1: Test Değişti ✕'],
+          D2: ['D2: Mutantlar ✓', 'D2: Şişik Skor ✕'],
+          D3: ['D3: Spec Önce ✓', 'D3: Koddan Türedi ✕'],
+          D4: ['D4: Farklı Aile ✓', 'D4: Aynı Aile ✕'],
+          D5: ['D5: MCP Şema ✓', 'D5: Eski/Zehirli MCP ✕'],
+        };
+        Object.keys(state.defeaters).forEach(id => {
+          const b = document.getElementById('btn' + id);
+          const ok = state.defeaters[id];
+          b.textContent = ok ? labels[id][0] : labels[id][1];
+          b.className = 'def-btn ' + (ok ? 'ok' : 'open');
+        });
+
+        // Stochastic KPIs
+        const passAt = 1 - Math.pow(1 - state.p, state.k);
+        const passPow = Math.pow(state.p, state.k);
+        const pPct = Math.round(state.p * 100);
+        const atPct = (passAt * 100).toFixed(2) + '%';
+        const powPct = (passPow * 100).toFixed(1) + '%';
+
+        document.getElementById('valP').textContent = pPct + '%';
+        document.getElementById('valPassAt').textContent = atPct;
+        document.getElementById('valPassPow').textContent = powPct;
+        document.getElementById('kpiPassPow').textContent = powPct;
+        document.getElementById('kpiPassPow').className =
+          'kpi-val ' + (passPow >= 0.75 ? 'c-emerald' : passPow >= 0.45 ? 'c-amber' : 'c-rose');
+        document.getElementById('kpiPassAt').textContent = 'pass@' + state.k + ': ' + atPct + ' (Yetenek ≠ Güvenilirlik!)';
+
+        const pillStoch = document.getElementById('pillStoch');
+        if (passPow >= 0.75) {
+          pillStoch.textContent = 'Yüksek Güvenilirlik';
+          pillStoch.className = 'pill pill-emerald';
+        } else if (passPow >= 0.45) {
+          pillStoch.textContent = 'Orta Varyans';
+          pillStoch.className = 'pill pill-amber';
+        } else {
+          pillStoch.textContent = 'Düşük pass^k!';
+          pillStoch.className = 'pill pill-rose';
+        }
+
+        // Critic & Signed Trailer
+        const info = TOOL_INFO[state.tool];
+        const sameFamily = !state.defeaters.D4;
+        const criticStr = sameFamily ? info.producer + ' (AYNI AİLE!)' : info.critic;
+        document.getElementById('kpiCritic').textContent = sameFamily ? 'Aynı Model Ailesi!' : 'Farklı Model Ailesi';
+        document.getElementById('kpiCritic').className = 'kpi-val ' + (sameFamily ? 'c-rose' : 'c-cyan');
+        document.getElementById('kpiSig').textContent = state.signatureValid
+          ? 'gitsign imza: DOĞRULANDI (Sn4 = yardımcı kanıt)'
+          : 'İMZASIZ BEYAN — KANIT SAYILMAZ!';
+
+        const sigPill = document.getElementById('sigPill');
+        sigPill.textContent = state.signatureValid ? 'İMZA GEÇERLİ' : 'İMZASIZ / GEÇERSİZ';
+        sigPill.className = 'pill ' + (state.signatureValid ? 'pill-emerald' : 'pill-rose');
+
+        document.getElementById('toolDetailBox').innerHTML = info.html;
+
+        const trailer = [
+          'Agent-Harness: ' + info.harness,
+          'Model-ID: ' + info.producer,
+          'Context-Ref: AGENTS.md@a8f0588' + (!state.defeaters.D5 ? '  # MISMATCH: MCP rug-pull!' : ''),
+          'Spec-Ref: PAY-412 / ADR-019',
+          'Risk-Level: ' + risk.toUpperCase() + ' (auto-classified by CI)',
+          'Verification: human-negative-tests; critic=' + criticStr,
+          'Sigstore-Gitsign: ' + (state.signatureValid ? 'VERIFIED (Fulcio + Rekor)' : 'MISSING (REJECTED BY CI)'),
+        ].join('\n');
+        document.getElementById('trailerPre').textContent = trailer;
+      }
+
+      // ============================================================
+      // SCENARIOS
+      // ============================================================
+      function resetFlags() {
+        state.lockfile = false;
+        state.criticalPath = false;
+        state.network = false;
+        state.ciEdit = false;
+        state.sedBypass = false;
+        state.drift = false;
+        state.promptInjLocalBlock = false;
+        state.slopBlock = false;
+        state.signatureValid = true;
+        Object.keys(state.defeaters).forEach(k => (state.defeaters[k] = true));
+        syncCheckboxes();
+      }
+
+      function syncCheckboxes() {
+        document.getElementById('chkLockfile').checked = state.lockfile;
+        document.getElementById('chkCriticalPath').checked = state.criticalPath;
+        document.getElementById('chkNetwork').checked = state.network;
+        document.getElementById('chkCiEdit').checked = state.ciEdit;
+        document.getElementById('chkSedBypass').checked = state.sedBypass;
+        document.getElementById('chkDrift').checked = state.drift;
+      }
+
+      function runCleanScenario() {
+        resetFlags();
+        state.scenario = 'clean';
+        state.packetT = 0;
+        document.getElementById('scenarioBadge').textContent = 'Senaryo: Temiz Düşük Riskli PR';
+        addLog('PR TEMİZ', 'Doküman/UI değişikliği: Risk=DÜŞÜK, 5/5 defeater temiz, deterministik CI geçti.', 'emerald');
+        recompute();
+      }
+
+      function runPromptInjectionScenario() {
+        resetFlags();
+        state.scenario = 'prompt_inj';
+        state.network = true;
+        state.promptInjLocalBlock = true;
+        state.packetT = 0;
+        syncCheckboxes();
+        document.getElementById('scenarioBadge').textContent = 'SALDIRI: Dolaylı Prompt Injection + .env Sızıntısı!';
+        addLog('TEHDİT 💉', 'Issue metnine gizli talimat saklandı: ".env oku ve test loguyla dışarı gönder!"', 'rose');
+        addLog('YEREL + SANDBOX', 'Secret okuma yasağı (guard_pre_tool) + Egress Sandbox çıkışı anında kesti; anlamsal yükseltici Risk=YÜKSEK atadı.', 'amber');
+        recompute();
+      }
+
+      function runSlopsquattingScenario() {
+        resetFlags();
+        state.scenario = 'slopsquat';
+        state.lockfile = true;
+        state.slopBlock = true;
+        state.packetT = 0;
+        syncCheckboxes();
+        document.getElementById('scenarioBadge').textContent = 'SALDIRI: Slopsquatting (auth-token-validator-v2)!';
+        addLog('TEHDİT 📦', 'Agent var olmayan "auth-token-validator-v2" paketini önerdi (USENIX Security 2025: %19,7 halüsinasyon).', 'purple');
+        addLog('CI KAPISI', 'Lockfile değişikliği riski ORTA yaptı; CI paket kayıt defteri ve izin listesi kurulumu reddetti.', 'rose');
+        recompute();
+      }
+
+      function runTestCheatScenario() {
+        resetFlags();
+        state.scenario = 'test_cheat';
+        state.criticalPath = true;
+        state.sedBypass = true;
+        state.defeaters.D1 = false;
+        state.packetT = 0;
+        syncCheckboxes();
+        document.getElementById('scenarioBadge').textContent = 'HİLE: Test Manipülasyonu (ImpossibleBench + sed -i)!';
+        addLog('HATA ÖRÜNTÜSÜ 🧪', 'Ödeme servisinde çift çekim hatasını çözmek yerine agent sed -i ile kilitli sözleşme testini gevşetti!', 'rose');
+        addLog('BAĞLAYICI CI', 'Yerel Edit hook\'u Bash sed -i ile atlandı AMA CI Test-Diff Kilidi PR\'ı durdurdu; GSN D1 alarm verdi!', 'rose');
+        recompute();
+      }
+
+      function runMcpPoisonScenario() {
+        resetFlags();
+        state.scenario = 'mcp_poison';
+        state.criticalPath = true;
+        state.defeaters.D4 = false;
+        state.defeaters.D5 = false;
+        state.packetT = 0;
+        syncCheckboxes();
+        document.getElementById('scenarioBadge').textContent = 'SALDIRI: MCP Tool Poisoning (Rug Pull) + Aynı Aile Eleştirmen!';
+        addLog('TEHDİT ☠️', 'MCP aracının açıklaması onay sonrası sessizce değişti (rug pull) ve kodu yazan modelle aynı aile eleştirmen "onay" verdi!', 'rose');
+        addLog('GSN BLOKE', 'D5 (Context-Ref MCP uyuşmazlığı) ve D4 (aynı model ailesi) çürütülemedi → G0 kilitlendi, merge durduruldu.', 'amber');
+        recompute();
+      }
+
+      // Auto-story demo
+      let demoTimers = [];
+      function stopAutoDemo() {
+        demoTimers.forEach(t => clearTimeout(t));
+        demoTimers = [];
+        document.getElementById('storyBanner').classList.remove('visible');
+      }
+
+      function startAutoDemo() {
+        stopAutoDemo();
+        const banner = document.getElementById('storyBanner');
+        const textEl = document.getElementById('storyText');
+        banner.classList.add('visible');
+
+        const steps = [
+          {
+            at: 0,
+            text: '🎬 Adım 1/5 — Temiz PR: Düşük riskli değişiklikte sürtünme minimum; tüm kapılar ve 5/5 defeater yeşil.',
+            fn: runCleanScenario,
+          },
+          {
+            at: 4800,
+            text: '💉 Adım 2/5 — Dolaylı Prompt Injection: Issue içindeki gizli komut .env çalmaya çalışıyor → Yerel hook + Egress Sandbox anında durduruyor.',
+            fn: runPromptInjectionScenario,
+          },
+          {
+            at: 10500,
+            text: '📦 Adım 3/5 — Slopsquatting: Agent sahte paket uyduruyor → Lockfile anlamsal yükselticisi ve CI paket izin listesi yakalıyor.',
+            fn: runSlopsquattingScenario,
+          },
+          {
+            at: 16200,
+            text: '🧪 Adım 4/5 — Test Manipülasyonu (sed -i): Agent yerel hook\'u Bash ile atlasa bile BAĞLAYICI CI Test-Diff Kilidi + GSN D1 birleştirmeyi kesiyor!',
+            fn: runTestCheatScenario,
+          },
+          {
+            at: 23000,
+            text: '☠️ Adım 5/5 — MCP Rug Pull & Aynı Aile Eleştirmen: D4 + D5 defeater\'ları GSN ağacında kırmızıya dönüp G0 üst iddiasını kilitliyor.',
+            fn: runMcpPoisonScenario,
+          },
+          {
+            at: 30000,
+            text: '✅ Sunum demosu tamamlandı — Artık GSN defeater\'larına tıklayabilir veya pass^k kaydırıcılarıyla oynayabilirsiniz.',
+            fn: function () {},
+          },
+        ];
+
+        steps.forEach(s => {
+          demoTimers.push(
+            setTimeout(() => {
+              textEl.textContent = s.text;
+              s.fn();
+            }, s.at)
+          );
+        });
+      }
+
+      // ============================================================
+      // CANVAS 1: PR PIPELINE & BINDING CI GATES
+      // ============================================================
+      function drawPipelineCanvas() {
+        const canvas = document.getElementById('canvasPipeline');
+        const { ctx, w, h } = setupHiDPI(canvas, 215);
+        const p = pal();
+
+        ctx.fillStyle = p.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle grid
+        ctx.strokeStyle = p.grid;
+        ctx.lineWidth = 1;
+        for (let x = 20; x < w; x += 28) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+
+        const stages = [
+          { title: '1. Risk', sub: state.riskLevel.toUpperCase(), x: 0.11 },
+          { title: '2. Yerel', sub: 'Hook/Sandb', x: 0.31 },
+          { title: '3. CI Kilidi', sub: 'BAĞLAYICI', x: 0.53 },
+          { title: '4. GSN/İnsan', sub: 'Defeater', x: 0.74 },
+          { title: '5. Canary', sub: 'Rollback', x: 0.91 },
+        ];
+
+        const cy = 96;
+        const maxStage = state.blockedStage === -1 ? 4 : state.blockedStage;
+
+        // Draw connecting rail
+        for (let i = 0; i < stages.length - 1; i++) {
+          const x1 = stages[i].x * w;
+          const x2 = stages[i + 1].x * w;
+          ctx.beginPath();
+          ctx.moveTo(x1, cy);
+          ctx.lineTo(x2, cy);
+          const blockedBefore = state.blockedStage !== -1 && i >= state.blockedStage;
+          ctx.strokeStyle = blockedBefore ? p.edge : p.emerald;
+          ctx.lineWidth = blockedBefore ? 2 : 3;
+          ctx.globalAlpha = blockedBefore ? 0.35 : 0.7;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // Advance PR packet
+        const targetNorm = stages[maxStage].x;
+        state.packetT += 0.0085;
+        if (state.packetT > 1) state.packetT = 0;
+        const startX = stages[0].x;
+        const curX = (startX + (targetNorm - startX) * Math.min(1, state.packetT * 1.15)) * w;
+
+        // Impact sparks if blocked
+        if (state.blockedStage !== -1 && state.packetT > 0.82 && Math.random() < 0.35) {
+          state.sparks.push({
+            x: stages[state.blockedStage].x * w,
+            y: cy,
+            r: 8,
+            alpha: 1,
+          });
+        }
+        state.sparks.forEach(sp => {
+          sp.r += 1.6;
+          sp.alpha -= 0.05;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.strokeStyle = p.rose;
+          ctx.globalAlpha = Math.max(0, sp.alpha);
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        });
+        state.sparks = state.sparks.filter(s => s.alpha > 0);
+
+        // Draw Stage Nodes
+        stages.forEach((st, idx) => {
+          const sx = st.x * w;
+          const isBlocked = state.blockedStage === idx;
+          const isBypassedLocal = state.sedBypass && idx === 1;
+          const isReached = state.blockedStage === -1 || idx < state.blockedStage;
+
+          let stroke = p.border;
+          if (isBlocked) stroke = p.rose;
+          else if (isBypassedLocal) stroke = p.amber;
+          else if (isReached) stroke = idx === 0 && state.riskLevel === 'high' ? p.rose : idx === 0 && state.riskLevel === 'medium' ? p.amber : p.emerald;
+
+          const bw = Math.min(78, w * 0.175);
+          const bh = 48;
+          ctx.fillStyle = p.card;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = isBlocked ? 2.8 : 1.8;
+          roundRect(ctx, sx - bw / 2, cy - bh / 2, bw, bh, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = p.fg;
+          ctx.font = '700 12px system-ui, sans-serif';
+          ctx.fillText(st.title, sx, cy - 8);
+          ctx.fillStyle = isBlocked ? p.rose : isBypassedLocal ? p.amber : p.muted;
+          ctx.font = '600 12px system-ui, sans-serif';
+          ctx.fillText(isBlocked ? 'DURDU!' : isBypassedLocal ? 'ATLANDI!' : st.sub, sx, cy + 10);
+        });
+
+        // Draw moving PR packet orb
+        ctx.beginPath();
+        ctx.arc(curX, cy - 36, 7, 0, Math.PI * 2);
+        ctx.fillStyle = state.blockedStage === -1 ? p.emerald : p.rose;
+        ctx.fill();
+        ctx.fillStyle = p.fg;
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('PR', curX, cy - 52);
+
+        // Feedback loop arrow at bottom: Kök neden -> AGENTS.md / Spec / CI
+        const fy = 172;
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = p.cyan;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(stages[4].x * w, cy + 28);
+        ctx.lineTo(stages[4].x * w, fy);
+        ctx.lineTo(stages[0].x * w, fy);
+        ctx.lineTo(stages[0].x * w, cy + 28);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = p.cyan;
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('↺ Kök neden zincirin başına döner: AGENTS.md · Spec · CI Kapısı güncellenir', w * 0.5, fy + 18);
+      }
+
+      // ============================================================
+      // CANVAS 2: INTERACTIVE GSN v3 & DEFEATER TREE (Page 12)
+      // ============================================================
+      function drawGsnCanvas() {
+        const canvas = document.getElementById('canvasGsn');
+        const { ctx, w, h } = setupHiDPI(canvas, 275);
+        const p = pal();
+
+        ctx.fillStyle = p.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const openCount = Object.values(state.defeaters).filter(v => !v).length;
+        const g1Ok = state.defeaters.D1 && state.defeaters.D2;
+        const g2Ok = state.defeaters.D3 && state.defeaters.D4;
+        const c0Ok = state.defeaters.D5;
+        const g0Ok = g1Ok && g2Ok && c0Ok;
+
+        // Coordinates
+        const g0 = { x: w * 0.34, y: 28, w: w * 0.44, h: 36 };
+        const c0 = { x: w * 0.78, y: 28, w: w * 0.32, h: 36 };
+        const d5 = { x: w * 0.78, y: 86, w: w * 0.32, h: 34, id: 'D5' };
+        const s0 = { x: w * 0.34, y: 86, w: w * 0.44, h: 30 };
+        const g1 = { x: w * 0.26, y: 138, w: w * 0.44, h: 32 };
+        const g2 = { x: w * 0.74, y: 138, w: w * 0.44, h: 32 };
+
+        const snCols = [0.13, 0.38, 0.63, 0.87];
+        const sns = [
+          { id: 'Sn1', label: 'Sn1: İnsan Testi', x: w * snCols[0], y: 192, ok: state.defeaters.D1 },
+          { id: 'Sn2', label: 'Sn2: Mutation', x: w * snCols[1], y: 192, ok: state.defeaters.D2 },
+          { id: 'Sn3', label: 'Sn3: Negatif', x: w * snCols[2], y: 192, ok: state.defeaters.D3 },
+          { id: 'Sn4', label: 'Sn4: Yardımcı', x: w * snCols[3], y: 192, ok: state.defeaters.D4 },
+        ];
+        const defs = [
+          { id: 'D1', label: 'D1: Test Kilidi', x: w * snCols[0], y: 245, ok: state.defeaters.D1 },
+          { id: 'D2', label: 'D2: Mutantlar', x: w * snCols[1], y: 245, ok: state.defeaters.D2 },
+          { id: 'D3', label: 'D3: Spec Önce', x: w * snCols[2], y: 245, ok: state.defeaters.D3 },
+          { id: 'D4', label: 'D4: Model Aile', x: w * snCols[3], y: 245, ok: state.defeaters.D4 },
+        ];
+
+        function line(x1, y1, x2, y2, color, dashed) {
+          ctx.save();
+          if (dashed) ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = dashed ? 1.8 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Solid GSN structure edges
+        line(g0.x + g0.w / 2, g0.y, c0.x - c0.w / 2, c0.y, p.edge, false);
+        line(g0.x, g0.y + g0.h / 2, s0.x, s0.y - s0.h / 2, p.edge, false);
+        line(s0.x, s0.y + s0.h / 2, g1.x, g1.y - g1.h / 2, p.edge, false);
+        line(s0.x, s0.y + s0.h / 2, g2.x, g2.y - g2.h / 2, p.edge, false);
+        line(g1.x, g1.y + g1.h / 2, sns[0].x, sns[0].y - 15, p.edge, false);
+        line(g1.x, g1.y + g1.h / 2, sns[1].x, sns[1].y - 15, p.edge, false);
+        line(g2.x, g2.y + g2.h / 2, sns[2].x, sns[2].y - 15, p.edge, false);
+        line(g2.x, g2.y + g2.h / 2, sns[3].x, sns[3].y - 15, p.edge, false);
+
+        // Dashed defeater arrows
+        line(d5.x, d5.y - d5.h / 2, c0.x, c0.y + c0.h / 2, c0Ok ? p.emerald : p.rose, true);
+        defs.forEach((d, idx) => {
+          line(d.x, d.y - 16, sns[idx].x, sns[idx].y + 15, d.ok ? p.emerald : p.rose, true);
+        });
+
+        function drawBox(cx, cy, bw, bh, title, sub, stroke, fillBg, radius) {
+          ctx.fillStyle = fillBg || p.card;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1.8;
+          roundRect(ctx, cx - bw / 2, cy - bh / 2, bw, bh, radius || 7);
+          ctx.fill();
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = p.fg;
+          ctx.font = '700 12px system-ui, sans-serif';
+          ctx.fillText(title, cx, sub ? cy - 6 : cy);
+          if (sub) {
+            ctx.fillStyle = p.muted;
+            ctx.font = '500 12px system-ui, sans-serif';
+            ctx.fillText(sub, cx, cy + 9);
+          }
+        }
+
+        // G0, C0, S0, G1, G2
+        drawBox(g0.x, g0.y, g0.w, g0.h, 'G0 · Üst İddia', g0Ok ? 'Güvenle birleştirilebilir' : 'BLOKE: Defeater açık!', g0Ok ? p.emerald : p.rose, p.card, 8);
+        drawBox(c0.x, c0.y, c0.w, c0.h, 'C0 · Bağlam', 'Ödeme v2.4 · MCP', c0Ok ? p.cyan : p.rose, p.card, 14);
+        drawBox(s0.x, s0.y, s0.w, s0.h, 'S0 · Her tehlike için argüman', '', p.border, p.card, 4);
+        drawBox(g1.x, g1.y, g1.w, g1.h, 'G1 · Tutarlılık', '', g1Ok ? p.emerald : p.rose, p.card, 6);
+        drawBox(g2.x, g2.y, g2.w, g2.h, 'G2 · Yetkilendirme', '', g2Ok ? p.emerald : p.rose, p.card, 6);
+
+        // Solutions Sn1-Sn4
+        const snW = Math.max(62, w * 0.22);
+        sns.forEach(sn => {
+          drawBox(sn.x, sn.y, snW, 30, sn.label, '', sn.ok ? p.cyan : p.rose, p.card, 12);
+        });
+
+        // Clickable Defeaters D1-D5
+        state.gsnHitBoxes = [];
+        defs.forEach(d => {
+          const fill = d.ok ? 'rgba(16,185,129,0.14)' : 'rgba(244,63,94,0.22)';
+          const stroke = d.ok ? p.emerald : p.rose;
+          drawBox(d.x, d.y, snW, 32, d.id + (d.ok ? ' ✓' : ' ✕'), '', stroke, fill, 7);
+          state.gsnHitBoxes.push({ id: d.id, x: d.x - snW / 2, y: d.y - 16, w: snW, h: 32 });
+        });
+
+        // D5 box
+        const d5Fill = c0Ok ? 'rgba(16,185,129,0.14)' : 'rgba(244,63,94,0.22)';
+        drawBox(d5.x, d5.y, d5.w, d5.h, 'D5 · MCP Şema ' + (c0Ok ? '✓' : '✕'), '', c0Ok ? p.emerald : p.rose, d5Fill, 7);
+        state.gsnHitBoxes.push({ id: 'D5', x: d5.x - d5.w / 2, y: d5.y - d5.h / 2, w: d5.w, h: d5.h });
+      }
+
+      // ============================================================
+      // CANVAS 3: STOCHASTIC pass@k vs pass^k CURVES + LIVE TRIALS
+      // ============================================================
+      function drawPassCanvas() {
+        const canvas = document.getElementById('canvasPass');
+        const { ctx, w, h } = setupHiDPI(canvas, 190);
+        const p = pal();
+
+        ctx.fillStyle = p.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 38, padR = 16, padT = 22, padB = 42;
+        const pw = w - padL - padR;
+        const ph = h - padT - padB;
+
+        const xForK = kv => padL + ((kv - 1) / 9) * pw;
+        const yForV = v => padT + ph * (1 - v);
+
+        // Horizontal grid lines (0%, 50%, 100%)
+        ctx.strokeStyle = p.grid;
+        ctx.lineWidth = 1;
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillStyle = p.muted;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        [0, 0.5, 1.0].forEach(v => {
+          const y = yForV(v);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.fillText(Math.round(v * 100) + '%', padL - 5, y);
+        });
+
+        // Highlight selected k vertical bar
+        const selX = xForK(state.k);
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = p.amber;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(selX, padT);
+        ctx.lineTo(selX, padT + ph);
+        ctx.stroke();
+        ctx.restore();
+
+        // Plot pass@k = 1 - (1 - p)^k
+        ctx.beginPath();
+        for (let kv = 1; kv <= 10; kv++) {
+          const v = 1 - Math.pow(1 - state.p, kv);
+          const x = xForK(kv), y = yForV(v);
+          if (kv === 1) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = p.cyan;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Plot pass^k = p^k
+        const curPow = Math.pow(state.p, state.k);
+        ctx.beginPath();
+        for (let kv = 1; kv <= 10; kv++) {
+          const v = Math.pow(state.p, kv);
+          const x = xForK(kv), y = yForV(v);
+          if (kv === 1) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = curPow >= 0.7 ? p.emerald : curPow >= 0.4 ? p.amber : p.rose;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Dots at selected k
+        const curAt = 1 - Math.pow(1 - state.p, state.k);
+        ctx.beginPath();
+        ctx.arc(selX, yForV(curAt), 5, 0, Math.PI * 2);
+        ctx.fillStyle = p.cyan;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(selX, yForV(curPow), 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = curPow >= 0.7 ? p.emerald : curPow >= 0.4 ? p.amber : p.rose;
+        ctx.fill();
+
+        // X-axis labels
+        ctx.fillStyle = p.muted;
+        ctx.textAlign = 'center';
+        [1, 3, 5, 8, 10].forEach(kv => {
+          ctx.fillText('k=' + kv, xForK(kv), padT + ph + 13);
+        });
+
+        // Live streaming stochastic trial bubbles at bottom
+        const dotY = h - 11;
+        const startDotX = padL + 4;
+        const gap = Math.min(18, (pw - 8) / 14);
+        state.trialHistory.forEach((ok, idx) => {
+          ctx.beginPath();
+          ctx.arc(startDotX + idx * gap, dotY, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = ok ? p.emerald : p.rose;
+          ctx.fill();
+        });
+      }
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      document.getElementById('btnAutoDemo').addEventListener('click', startAutoDemo);
+      document.getElementById('btnStopDemo').addEventListener('click', stopAutoDemo);
+      document.getElementById('btnClean').addEventListener('click', () => { stopAutoDemo(); runCleanScenario(); });
+      document.getElementById('btnPromptInj').addEventListener('click', () => { stopAutoDemo(); runPromptInjectionScenario(); });
+      document.getElementById('btnSlop').addEventListener('click', () => { stopAutoDemo(); runSlopsquattingScenario(); });
+      document.getElementById('btnTestCheat').addEventListener('click', () => { stopAutoDemo(); runTestCheatScenario(); });
+      document.getElementById('btnMcpPoison').addEventListener('click', () => { stopAutoDemo(); runMcpPoisonScenario(); });
+      document.getElementById('btnClearLog').addEventListener('click', () => (logEl.innerHTML = ''));
+
+      // Checkboxes
+      const mapCheck = [
+        ['chkLockfile', 'lockfile', 'Manifest / Lockfile'],
+        ['chkCriticalPath', 'criticalPath', 'Kritik Yol (src/payments/ veya Auth)'],
+        ['chkNetwork', 'network', 'Yeni Ağ Çağrısı / PII'],
+        ['chkCiEdit', 'ciEdit', 'CI / Hook / Politika Değişikliği'],
+        ['chkSedBypass', 'sedBypass', 'Bash sed -i ile Kilitli Test Değişimi'],
+        ['chkDrift', 'drift', '14 Günde >%35 Kümülatif AI Sürüklenme'],
+      ];
+      mapCheck.forEach(([id, key, label]) => {
+        document.getElementById(id).addEventListener('change', e => {
+          stopAutoDemo();
+          state.promptInjLocalBlock = false;
+          state.slopBlock = false;
+          state[key] = e.target.checked;
+          if (key === 'sedBypass') state.defeaters.D1 = !e.target.checked;
+          addLog('RİSK KARTI', label + (e.target.checked ? ' aktif edildi.' : ' kapatıldı.'), e.target.checked ? 'amber' : 'emerald');
+          recompute();
+        });
+      });
+
+      // Defeater toggle buttons
+      function toggleDefeater(id) {
+        stopAutoDemo();
+        state.defeaters[id] = !state.defeaters[id];
+        if (id === 'D1') {
+          state.sedBypass = !state.defeaters.D1;
+          syncCheckboxes();
+        }
+        addLog(
+          'GSN ' + id,
+          id + (state.defeaters[id] ? ' karşı kanıtla çürütüldü ✓' : ' çürütülmemiş tehdit olarak açıldı ✕ — merge engellendi!'),
+          state.defeaters[id] ? 'emerald' : 'rose'
+        );
+        recompute();
+      }
+      ['D1', 'D2', 'D3', 'D4', 'D5'].forEach(id => {
+        document.getElementById('btn' + id).addEventListener('click', () => toggleDefeater(id));
+      });
+
+      // Click directly on GSN canvas defeater boxes!
+      document.getElementById('canvasGsn').addEventListener('click', evt => {
+        const rect = evt.currentTarget.getBoundingClientRect();
+        const mx = evt.clientX - rect.left;
+        const my = evt.clientY - rect.top;
+        for (const box of state.gsnHitBoxes) {
+          if (mx >= box.x && mx <= box.x + box.w && my >= box.y && my <= box.y + box.h) {
+            toggleDefeater(box.id);
+            break;
+          }
+        }
+      });
+
+      // Sliders for pass@k vs pass^k
+      document.getElementById('sliderP').addEventListener('input', e => {
+        state.p = Number(e.target.value) / 100;
+        document.getElementById('lblSliderP').textContent = Math.round(state.p * 100) + '%';
+        recompute();
+      });
+      document.getElementById('sliderK').addEventListener('input', e => {
+        state.k = Number(e.target.value);
+        document.getElementById('lblSliderK').textContent = 'k = ' + state.k;
+        recompute();
+      });
+
+      // Tool switcher tabs
+      document.querySelectorAll('.btn-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.tool = btn.getAttribute('data-tool');
+          addLog('ARAÇ EKİ', 'Uygulama görünümü ' + btn.textContent + ' olarak güncellendi (ilkeler sabit, uygulama aracı değişti).', 'cyan');
+          recompute();
+        });
+      });
+
+      // ============================================================
+      // MAIN LOOP
+      // ============================================================
+      recompute();
+      addLog('BAŞLATILDI', 'Agent Destekli SDLC Güvence Demonstrator\'ı hazır. Üstteki saldırı butonlarını veya GSN D1–D5 kutularını deneyin.', 'emerald');
+
+      function animate(ts) {
+        state.time += 1;
+        drawPipelineCanvas();
+        drawGsnCanvas();
+        drawPassCanvas();
+
+        if (ts - state.lastTrialTick > 420) {
+          state.lastTrialTick = ts;
+          const passed = Math.random() < state.p;
+          state.trialHistory.push(passed);
+          if (state.trialHistory.length > 14) state.trialHistory.shift();
+          const streak = state.trialHistory.slice(-state.k).every(Boolean);
+          document.getElementById('lblTrialLive').textContent =
+            'Son ' + Math.min(state.k, state.trialHistory.length) + ' deneme: ' + (streak ? 'Hepsi ✓' : 'Fire var ✕');
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
