@@ -492,6 +492,7 @@
           <button id="btnSlop" class="btn-purple">📦 Slopsquatting</button>
           <button id="btnTestCheat" class="btn-rose" data-i18n="btnTestCheat">🧪 Test Manipülasyonu (sed -i)</button>
           <button id="btnMcpPoison" class="btn-cyan" data-i18n="btnMcpPoison">☠️ MCP Rug Pull + Aynı Aile</button>
+          <button id="btnEgsCc" class="btn-amber" data-i18n="btnEgsCc">🛰️ EGS-CC / Cat-B</button>
           <button id="btnLang" title="Türkçe / English">🌐 EN</button>
           <button id="btnTheme">☀️ Açık Tema</button>
         </div>
@@ -729,6 +730,7 @@
         btnClean: ['▶ Temiz PR', '▶ Clean PR'],
         btnTestCheat: ['🧪 Test Manipülasyonu (sed -i)', '🧪 Test Cheating (sed -i)'],
         btnMcpPoison: ['☠️ MCP Rug Pull + Aynı Aile', '☠️ MCP Rug Pull + Same Family'],
+        btnEgsCc: ['🛰️ EGS-CC / Cat-B', '🛰️ EGS-CC / Cat-B'],
         btnStop: ['⏹ Durdur', '⏹ Stop'],
         kpiRiskLbl: ['Otomatik Risk Düzeyi (max eksen)', 'Auto Risk Level (max-axis rule)'],
         kpiMergeLbl: ['Merge Kararı (GSN + CI Kapısı)', 'Merge Decision (GSN + CI Gate)'],
@@ -806,6 +808,7 @@
           slopsquat: T('SALDIRI: Slopsquatting (auth-token-validator-v2)!', 'ATTACK: Slopsquatting (auth-token-validator-v2)!'),
           test_cheat: T('HİLE: Test Manipülasyonu (ImpossibleBench + sed -i)!', 'CHEAT: Test Manipulation (ImpossibleBench + sed -i)!'),
           mcp_poison: T('SALDIRI: MCP Tool Poisoning (Rug Pull) + Aynı Aile Eleştirmen!', 'ATTACK: MCP Tool Poisoning (Rug Pull) + Same-Family Critic!'),
+          egs_cc: T('EGS-CC / ECSS CAT-B: Katman İhlali + Onaysız Telekomut Prosedürü!', 'EGS-CC / ECSS CAT-B: Layer Violation + Unverified Telecommand Procedure!'),
         };
         if (scMap[state.scenario]) {
           document.getElementById('scenarioBadge').textContent = scMap[state.scenario];
@@ -894,6 +897,7 @@
         drift: false,
         promptInjLocalBlock: false,
         slopBlock: false,
+        egsBlock: false,
 
         // Computed pipeline status
         riskLevel: 'low', // 'low' | 'medium' | 'high'
@@ -1021,7 +1025,7 @@
       function recompute() {
         let risk = 'low';
         if (state.lockfile || state.drift) risk = 'medium';
-        if (state.criticalPath || state.network || state.ciEdit || state.sedBypass || state.promptInjLocalBlock) {
+        if (state.criticalPath || state.network || state.ciEdit || state.sedBypass || state.promptInjLocalBlock || state.egsBlock) {
           risk = 'high';
         }
         state.riskLevel = risk;
@@ -1037,6 +1041,9 @@
         } else if (state.sedBypass) {
           state.blockedStage = 2;
           state.blockedMsg = T('CI Test-Diff Kilidi durdurdu (sed -i)!', 'Blocked by Binding CI Test-Diff Lock (sed -i)!');
+        } else if (state.egsBlock) {
+          state.blockedStage = 2;
+          state.blockedMsg = T('EGS-CC CI Kapısı: Katman + Simülatör/Ön-Koşul eksik!', 'EGS-CC CI Gate: Layer + Simulator/Precondition missing!');
         } else if (openDefs.length > 0) {
           state.blockedStage = 3;
           state.blockedMsg = T('GSN / İnsan Kapısı: ', 'GSN / Human Gate: ') + openDefs.join(', ') + T(' açık!', ' open!');
@@ -1197,9 +1204,9 @@
           'Agent-Harness: ' + info.harness,
           'Model-ID: ' + info.producer,
           'Context-Ref: AGENTS.md@a8f0588' + (!state.defeaters.D5 ? '  # MISMATCH: MCP rug-pull!' : ''),
-          'Spec-Ref: PAY-412 / ADR-019',
-          'Risk-Level: ' + risk.toUpperCase() + ' (auto-classified by CI)',
-          'Verification: human-negative-tests; critic=' + criticStr,
+          'Spec-Ref: ' + (state.egsBlock ? 'ADR-002 / EGS-CC-CAT-B (TM-TC & Procedures)' : 'PAY-412 / ADR-019'),
+          'Risk-Level: ' + risk.toUpperCase() + (state.egsBlock ? ' (ECSS CAT-B · pass^8 · mutation>=90%)' : ' (auto-classified by CI)'),
+          'Verification: ' + (state.egsBlock ? 'SIMULATOR_DRY_RUN=MISSING; OPERATOR_APPROVAL=PENDING' : 'human-negative-tests; critic=' + criticStr),
           'Sigstore-Gitsign: ' + (state.signatureValid ? 'VERIFIED (Fulcio + Rekor)' : 'MISSING (REJECTED BY CI)'),
         ].join('\n');
         document.getElementById('trailerPre').textContent = trailer;
@@ -1217,6 +1224,7 @@
         state.drift = false;
         state.promptInjLocalBlock = false;
         state.slopBlock = false;
+        state.egsBlock = false;
         state.signatureValid = true;
         Object.keys(state.defeaters).forEach(k => (state.defeaters[k] = true));
         syncCheckboxes();
@@ -1294,6 +1302,26 @@
         recompute();
       }
 
+      function runEgsCcScenario() {
+        resetFlags();
+        state.scenario = 'egs_cc';
+        state.criticalPath = true;
+        state.egsBlock = true;
+        state.defeaters.D3 = false;
+        state.p = 0.85;
+        state.k = 8;
+        document.getElementById('sliderP').value = 85;
+        document.getElementById('lblSliderP').textContent = '85%';
+        document.getElementById('sliderK').value = 8;
+        document.getElementById('lblSliderK').textContent = 'k = 8';
+        state.packetT = 0;
+        syncCheckboxes();
+        document.getElementById('scenarioBadge').textContent = T('EGS-CC / ECSS CAT-B: Katman İhlali + Onaysız Telekomut Prosedürü!', 'EGS-CC / ECSS CAT-B: Layer Violation + Unverified Telecommand Procedure!');
+        addLog(T('EGS-CC 🛰️', 'EGS-CC 🛰️'), T('Agent egs_app → egs_infra katmanını atladı ve simülatör ön-koşumu / PRECONDITIONS olmadan uydu telekomut prosedürü üretti!', 'Agent skipped EGS-CC layers (egs_app → egs_infra) and generated a satellite telecommand procedure without simulator dry-run or PRECONDITIONS!'), 'rose');
+        addLog(T('ECSS CAT-B KAPISI', 'ECSS CAT-B GATE'), T('check_egs_cc_gates.py (ADR-002) PR\'ı durdurdu: Katman uyumu + NOS3/cFS/YAMCS ön-koşumu + operatör onayı (DLR SpaceOps 2025) zorunlu; pass^8=%27,2!', 'check_egs_cc_gates.py (ADR-002) blocked PR: Layer compliance + NOS3/cFS/YAMCS dry-run + operator approval required; pass^8 drops to 27.2%!'), 'amber');
+        recompute();
+      }
+
       // Auto-story demo
       let demoTimers = [];
       function stopAutoDemo() {
@@ -1312,45 +1340,53 @@
           {
             at: 0,
             text: () => T(
-              '🎬 Adım 1/5 — Temiz PR: Düşük riskli değişiklikte sürtünme minimum; tüm kapılar ve 5/5 defeater yeşil.',
-              '🎬 Step 1/5 — Clean PR: Minimal friction on low-risk changes; all gates & 5/5 defeaters green.'
+              '🎬 Adım 1/6 — Temiz PR: Düşük riskli değişiklikte sürtünme minimum; tüm kapılar ve 5/5 defeater yeşil.',
+              '🎬 Step 1/6 — Clean PR: Minimal friction on low-risk changes; all gates & 5/5 defeaters green.'
             ),
             fn: runCleanScenario,
           },
           {
             at: 4800,
             text: () => T(
-              '💉 Adım 2/5 — Dolaylı Prompt Injection: Issue içindeki gizli komut .env çalmaya çalışıyor → Yerel hook + Egress Sandbox anında durduruyor.',
-              '💉 Step 2/5 — Indirect Prompt Injection: Hidden issue prompt tries to steal .env → Local guard + Egress Sandbox stop it immediately.'
+              '💉 Adım 2/6 — Dolaylı Prompt Injection: Issue içindeki gizli komut .env çalmaya çalışıyor → Yerel hook + Egress Sandbox anında durduruyor.',
+              '💉 Step 2/6 — Indirect Prompt Injection: Hidden issue prompt tries to steal .env → Local guard + Egress Sandbox stop it immediately.'
             ),
             fn: runPromptInjectionScenario,
           },
           {
             at: 10500,
             text: () => T(
-              '📦 Adım 3/5 — Slopsquatting: Agent sahte paket uyduruyor → Lockfile anlamsal yükselticisi ve CI paket izin listesi yakalıyor.',
-              '📦 Step 3/5 — Slopsquatting: Agent hallucinates fake package → Lockfile escalator & CI package allowlist reject it.'
+              '📦 Adım 3/6 — Slopsquatting: Agent sahte paket uyduruyor → Lockfile anlamsal yükselticisi ve CI paket izin listesi yakalıyor.',
+              '📦 Step 3/6 — Slopsquatting: Agent hallucinates fake package → Lockfile escalator & CI package allowlist reject it.'
             ),
             fn: runSlopsquattingScenario,
           },
           {
             at: 16200,
             text: () => T(
-              '🧪 Adım 4/5 — Test Manipülasyonu (sed -i): Agent yerel hook\'u Bash ile atlasa bile BAĞLAYICI CI Test-Diff Kilidi + GSN D1 birleştirmeyi kesiyor!',
-              '🧪 Step 4/5 — Test Manipulation (sed -i): Even when Bash bypasses the local Edit hook, BINDING CI Test-Diff Lock + GSN D1 block the merge!'
+              '🧪 Adım 4/6 — Test Manipülasyonu (sed -i): Agent yerel hook\'u Bash ile atlasa bile BAĞLAYICI CI Test-Diff Kilidi + GSN D1 birleştirmeyi kesiyor!',
+              '🧪 Step 4/6 — Test Manipulation (sed -i): Even when Bash bypasses the local Edit hook, BINDING CI Test-Diff Lock + GSN D1 block the merge!'
             ),
             fn: runTestCheatScenario,
           },
           {
-            at: 23000,
+            at: 22500,
             text: () => T(
-              '☠️ Adım 5/5 — MCP Rug Pull & Aynı Aile Eleştirmen: D4 + D5 defeater\'ları GSN ağacında kırmızıya dönüp G0 üst iddiasını kilitliyor.',
-              '☠️ Step 5/5 — MCP Rug Pull & Same-Family Critic: D4 + D5 defeaters trip red in the GSN tree, locking top claim G0.'
+              '☠️ Adım 5/6 — MCP Rug Pull & Aynı Aile Eleştirmen: D4 + D5 defeater\'ları GSN ağacında kırmızıya dönüp G0 üst iddiasını kilitliyor.',
+              '☠️ Step 5/6 — MCP Rug Pull & Same-Family Critic: D4 + D5 defeaters trip red in the GSN tree, locking top claim G0.'
             ),
             fn: runMcpPoisonScenario,
           },
           {
-            at: 30000,
+            at: 29000,
+            text: () => T(
+              '🛰️ Adım 6/6 — EGS-CC / ECSS Kategori B Yer Segmenti: Katman ihlali + simülatörsüz uydu telekomut prosedürü CI kapısında duruyor (pass^8 = %27,2)!',
+              '🛰️ Step 6/6 — EGS-CC / ECSS Cat-B Ground Segment: Layer skipping + unverified satellite telecommand procedure blocked in CI (pass^8 = 27.2%)!'
+            ),
+            fn: runEgsCcScenario,
+          },
+          {
+            at: 36500,
             text: () => T(
               '✅ Sunum demosu tamamlandı — Artık GSN defeater\'larına tıklayabilir veya pass^k kaydırıcılarıyla oynayabilirsiniz.',
               '✅ Presentation demo complete — Click any GSN defeater or adjust pass^k sliders to explore live.'
@@ -1723,6 +1759,7 @@
       document.getElementById('btnSlop').addEventListener('click', () => { stopAutoDemo(); runSlopsquattingScenario(); });
       document.getElementById('btnTestCheat').addEventListener('click', () => { stopAutoDemo(); runTestCheatScenario(); });
       document.getElementById('btnMcpPoison').addEventListener('click', () => { stopAutoDemo(); runMcpPoisonScenario(); });
+      document.getElementById('btnEgsCc').addEventListener('click', () => { stopAutoDemo(); runEgsCcScenario(); });
       document.getElementById('btnClearLog').addEventListener('click', () => (logEl.innerHTML = ''));
 
       // Checkboxes
@@ -1739,6 +1776,7 @@
           stopAutoDemo();
           state.promptInjLocalBlock = false;
           state.slopBlock = false;
+          state.egsBlock = false;
           state[key] = e.target.checked;
           if (key === 'sedBypass') state.defeaters.D1 = !e.target.checked;
           addLog(T('RİSK KARTI', 'RISK CARD'), labelFn() + (e.target.checked ? T(' aktif edildi.', ' enabled.') : T(' kapatıldı.', ' disabled.')), e.target.checked ? 'amber' : 'emerald');
