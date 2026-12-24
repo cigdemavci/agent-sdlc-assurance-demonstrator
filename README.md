@@ -16,3 +16,15 @@
 ## Bilgilendirme / Disclaimer
 - **TR:** Bu etkileşimli simülasyon yalnızca tanıtım ve eğitim amaçlıdır; gerçek kurum verilerini veya üretim sistemlerini içermez.
 - **EN:** This interactive simulation is for demonstration and educational purposes only; it does not contain real organizational data or production systems.
+
+## İş takibi ve gereksinim bağlantıları
+
+- [PRODUCT_BACKLOG.md](PRODUCT_BACKLOG.md) — açık işler, gereksinimler ve kabul kanıtları.
+- [COMPLETED_WORK.md](COMPLETED_WORK.md) — kapanış ve merge kayıtları, gereksinim bağlantılarıyla.
+
+<!-- task-board-plan-20261224:start -->
+## Proje yürütme belgeleri
+
+- [TASK_BOARD.md](TASK_BOARD.md) — issue bağlantılı görev durumları.
+- [PROJECT_PLAN.md](PROJECT_PLAN.md) — kapsam, teslimler, kilometre taşları, bağımlılıklar ve kabul kanıtı.
+<!-- task-board-plan-20261224:end -->
