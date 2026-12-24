@@ -1,5 +1,7 @@
 # Agent Destekli SDLC — Mühendislik Muhakemesi ve Güvence Demonstrator'ı
 
+[Kalite modeli — nitelikler, ölçülebilir kısıtlar ve doğrulama](docs/quality/QUALITY_MODEL.md)
+
 **Dr. Çiğdem Avcı Research Lab**
 
 *Agent Destekli SDLC — Mühendislik Muhakemesi ve Güvence Kılavuzu (v2.9)* için tamamen bağımsız (sıfır CDN, çevrimdışı çalışabilen) etkileşimli web demonstrator'ı.
