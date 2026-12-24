@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "mode": "browser",
+  "required_evidence": [
+    "PROCESS_TAILORING.md",
+    "README.md",
+    "index.html"
+  ],
+  "phase_gate": "Check every displayed scenario and UI interaction; demo results are illustrative, not executed assurance gates.",
+  "existing_executables": [],
+  "suites": {}
+}
