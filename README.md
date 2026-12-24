@@ -16,3 +16,8 @@
 ## Bilgilendirme / Disclaimer
 - **TR:** Bu etkileşimli simülasyon yalnızca tanıtım ve eğitim amaçlıdır; gerçek kurum verilerini veya üretim sistemlerini içermez.
 - **EN:** This interactive simulation is for demonstration and educational purposes only; it does not contain real organizational data or production systems.
+
+## İş takibi ve gereksinim bağlantıları
+
+- [PRODUCT_BACKLOG.md](PRODUCT_BACKLOG.md) — açık işler, gereksinimler ve kabul kanıtları.
+- [COMPLETED_WORK.md](COMPLETED_WORK.md) — kapanış ve merge kayıtları, gereksinim bağlantılarıyla.
