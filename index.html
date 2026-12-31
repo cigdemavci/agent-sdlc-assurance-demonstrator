@@ -492,7 +492,7 @@
           <button id="btnSlop" class="btn-purple">📦 Slopsquatting</button>
           <button id="btnTestCheat" class="btn-rose" data-i18n="btnTestCheat">🧪 Test Manipülasyonu (sed -i)</button>
           <button id="btnMcpPoison" class="btn-cyan" data-i18n="btnMcpPoison">☠️ MCP Rug Pull + Aynı Aile</button>
-          <button id="btnEgsCc" class="btn-amber" data-i18n="btnEgsCc">🛰️ EGS-CC / Cat-B</button>
+          <button id="btnEgsCc" class="btn-amber" data-i18n="btnEgsCc">🛰️ EGS-CC / Q80</button>
           <button id="btnLang" title="Türkçe / English">🌐 EN</button>
           <button id="btnTheme">☀️ Açık Tema</button>
         </div>
@@ -730,7 +730,7 @@
         btnClean: ['▶ Temiz PR', '▶ Clean PR'],
         btnTestCheat: ['🧪 Test Manipülasyonu (sed -i)', '🧪 Test Cheating (sed -i)'],
         btnMcpPoison: ['☠️ MCP Rug Pull + Aynı Aile', '☠️ MCP Rug Pull + Same Family'],
-        btnEgsCc: ['🛰️ EGS-CC / Cat-B', '🛰️ EGS-CC / Cat-B'],
+        btnEgsCc: ['🛰️ EGS-CC / Q80', '🛰️ EGS-CC / Q80'],
         btnStop: ['⏹ Durdur', '⏹ Stop'],
         kpiRiskLbl: ['Otomatik Risk Düzeyi (max eksen)', 'Auto Risk Level (max-axis rule)'],
         kpiMergeLbl: ['Merge Kararı (GSN + CI Kapısı)', 'Merge Decision (GSN + CI Gate)'],
@@ -808,7 +808,7 @@
           slopsquat: T('SALDIRI: Slopsquatting (auth-token-validator-v2)!', 'ATTACK: Slopsquatting (auth-token-validator-v2)!'),
           test_cheat: T('HİLE: Test Manipülasyonu (ImpossibleBench + sed -i)!', 'CHEAT: Test Manipulation (ImpossibleBench + sed -i)!'),
           mcp_poison: T('SALDIRI: MCP Tool Poisoning (Rug Pull) + Aynı Aile Eleştirmen!', 'ATTACK: MCP Tool Poisoning (Rug Pull) + Same-Family Critic!'),
-          egs_cc: T('EGS-CC / ECSS CAT-B: Katman İhlali + Onaysız Telekomut Prosedürü!', 'EGS-CC / ECSS CAT-B: Layer Violation + Unverified Telecommand Procedure!'),
+          egs_cc: T('EGS-CC esinli Q80 senaryosu: Kritiklik TBD · Doğrulama eksik!', 'EGS-CC-inspired Q80 scenario: Criticality TBD · Verification missing!'),
         };
         if (scMap[state.scenario]) {
           document.getElementById('scenarioBadge').textContent = scMap[state.scenario];
@@ -1043,7 +1043,7 @@
           state.blockedMsg = T('CI Test-Diff Kilidi durdurdu (sed -i)!', 'Blocked by Binding CI Test-Diff Lock (sed -i)!');
         } else if (state.egsBlock) {
           state.blockedStage = 2;
-          state.blockedMsg = T('EGS-CC CI Kapısı: Katman + Simülatör/Ön-Koşul eksik!', 'EGS-CC CI Gate: Layer + Simulator/Precondition missing!');
+          state.blockedMsg = T('Örnek CI kapısı: Kritiklik analizi + doğrulama kanıtı eksik!', 'Demo CI gate: Criticality analysis + verification evidence missing!');
         } else if (openDefs.length > 0) {
           state.blockedStage = 3;
           state.blockedMsg = T('GSN / İnsan Kapısı: ', 'GSN / Human Gate: ') + openDefs.join(', ') + T(' açık!', ' open!');
@@ -1090,6 +1090,13 @@
               : '');
         }
 
+        if (state.egsBlock) {
+          gateBox.innerHTML += '<hr style="margin:8px 0;opacity:.3">' + T(
+            '<strong>ECSS-Q-ST-80C Rev.2 (30.04.2025) — kritiklik: TBD (atanmadı).</strong> §6.2.2 ve Annex D.1 / Tablo D-1: görev bağlamında fonksiyon kritiklik analizi ve telafi önlemleriyle kategori belirlenir. Örnek: Category II fonksiyon, uygun telafi önlemi yoksa B olabilir; bu EGS-CC’nin gerçek sınıfı değildir. §6.3.5.1–3: test stratejisi, müşteri–tedarikçi mutabakatıyla kapsama hedefleri ve izlenebilir test kanıtı. <strong>Önerilen demo politikası:</strong> katman uyumu, simülatör dry-run, ön koşullar ve operatör onayı. pass^k ve mutation skoru deneysel metriklerdir; Q80 eşikleri değildir.',
+            '<strong>ECSS-Q-ST-80C Rev.2 (30 Apr 2025) — criticality: TBD (unassigned).</strong> §6.2.2 and Annex D.1 / Table D-1: classification requires mission-specific function criticality analysis and compensating provisions. Example: a Category II function without an applicable compensating provision can imply B; this is not the actual EGS-CC classification. §6.3.5.1–3: test strategy, customer–supplier agreed coverage objectives and traceable test evidence. <strong>Proposed demo policy:</strong> layer compliance, simulator dry-run, preconditions and operator approval. pass^k and mutation score are experimental metrics, not Q80 thresholds.'
+          ) + ' <a href="https://ecss.nl/standard/ecss-q-st-80c-rev-2-software-product-assurance-30-april-2025/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">ECSS Q80 Rev.2</a>';
+        }
+
         const mergeEl = document.getElementById('kpiMerge');
         const defSumEl = document.getElementById('kpiDefSummary');
         const pillPipe = document.getElementById('pillPipeline');
@@ -1119,7 +1126,13 @@
           lblBlocked.className = 'c-rose';
         }
 
-        if (openDefs.length === 0) {
+        if (openDefs.length === 0 && state.egsBlock) {
+          pillGsn.textContent = T('G0 BLOKE · Q80 BAĞLAMI', 'G0 BLOCKED · Q80 CONTEXT');
+          pillGsn.className = 'pill pill-rose';
+          document.getElementById('lblGsnCount').textContent = T('Kritiklik ve doğrulama kanıtı eksik', 'Criticality and verification evidence missing');
+          document.getElementById('lblGsnCount').className = 'c-rose';
+          document.getElementById('defeaterExplain').textContent = T('Genel defeater kontrolleri kapansa da Q80 senaryosunun bağlamı ve doğrulama kanıtı eksik: merge engelli.', 'Even with the generic defeaters refuted, Q80 scenario context and verification evidence are missing: merge remains blocked.');
+        } else if (openDefs.length === 0) {
           pillGsn.textContent = T('G0 SAĞLANDI', 'G0 SATISFIED');
           pillGsn.className = 'pill pill-emerald';
           document.getElementById('lblGsnCount').textContent = T('0 açık defeater', '0 open defeaters');
@@ -1204,9 +1217,9 @@
           'Agent-Harness: ' + info.harness,
           'Model-ID: ' + info.producer,
           'Context-Ref: AGENTS.md@a8f0588' + (!state.defeaters.D5 ? '  # MISMATCH: MCP rug-pull!' : ''),
-          'Spec-Ref: ' + (state.egsBlock ? 'ADR-002 / EGS-CC-CAT-B (TM-TC & Procedures)' : 'PAY-412 / ADR-019'),
-          'Risk-Level: ' + risk.toUpperCase() + (state.egsBlock ? ' (ECSS CAT-B · pass^8 · mutation>=90%)' : ' (auto-classified by CI)'),
-          'Verification: ' + (state.egsBlock ? 'SIMULATOR_DRY_RUN=MISSING; OPERATOR_APPROVAL=PENDING' : 'human-negative-tests; critic=' + criticStr),
+          'Spec-Ref: ' + (state.egsBlock ? 'DEMO / ECSS-Q-ST-80C Rev.2 §6.2.2, §6.3.5, Annex D.1' : 'PAY-412 / ADR-019'),
+          'Risk-Level: ' + risk.toUpperCase() + (state.egsBlock ? ' (demo change risk; ECSS criticality=TBD)' : ' (auto-classified by CI)'),
+          'Verification: ' + (state.egsBlock ? 'DEMO: CRITICALITY_ANALYSIS=MISSING; SIMULATOR_DRY_RUN=MISSING; OPERATOR_APPROVAL=PENDING' : 'human-negative-tests; critic=' + criticStr),
           'Sigstore-Gitsign: ' + (state.signatureValid ? 'VERIFIED (Fulcio + Rekor)' : 'MISSING (REJECTED BY CI)'),
         ].join('\n');
         document.getElementById('trailerPre').textContent = trailer;
@@ -1316,9 +1329,9 @@
         document.getElementById('lblSliderK').textContent = 'k = 8';
         state.packetT = 0;
         syncCheckboxes();
-        document.getElementById('scenarioBadge').textContent = T('EGS-CC / ECSS CAT-B: Katman İhlali + Onaysız Telekomut Prosedürü!', 'EGS-CC / ECSS CAT-B: Layer Violation + Unverified Telecommand Procedure!');
-        addLog(T('EGS-CC 🛰️', 'EGS-CC 🛰️'), T('Agent egs_app → egs_infra katmanını atladı ve simülatör ön-koşumu / PRECONDITIONS olmadan uydu telekomut prosedürü üretti!', 'Agent skipped EGS-CC layers (egs_app → egs_infra) and generated a satellite telecommand procedure without simulator dry-run or PRECONDITIONS!'), 'rose');
-        addLog(T('ECSS CAT-B KAPISI', 'ECSS CAT-B GATE'), T('check_egs_cc_gates.py (ADR-002) PR\'ı durdurdu: Katman uyumu + NOS3/cFS/YAMCS ön-koşumu + operatör onayı (DLR SpaceOps 2025) zorunlu; pass^8=%27,2!', 'check_egs_cc_gates.py (ADR-002) blocked PR: Layer compliance + NOS3/cFS/YAMCS dry-run + operator approval required; pass^8 drops to 27.2%!'), 'amber');
+        document.getElementById('scenarioBadge').textContent = T('EGS-CC esinli Q80 senaryosu: Kritiklik TBD · Doğrulama eksik!', 'EGS-CC-inspired Q80 scenario: Criticality TBD · Verification missing!');
+        addLog(T('EGS-CC 🛰️', 'EGS-CC 🛰️'), T('Varsayımsal agent, örnek mimari katman kuralını ihlal etti ve doğrulanmış ön koşul olmadan telekomut prosedürü üretti.', 'A hypothetical agent violated an illustrative architecture layer rule and generated a telecommand procedure without verified preconditions.'), 'rose');
+        addLog(T('Q80 ESİNLİ DEMO KAPISI', 'Q80-INSPIRED DEMO GATE'), T('Simüle edilmiş CI engeli: kritiklik analizi (TBD), katman uyumu, test kanıtı ve örnek operasyonel onay eksik. pass^k deneysel metriktir; ECSS eşiği değildir.', 'Simulated CI block: criticality analysis (TBD), architecture conformance, test evidence and illustrative operational approval missing. pass^k is an experimental metric, not an ECSS threshold.'), 'amber');
         recompute();
       }
 
@@ -1380,8 +1393,8 @@
           {
             at: 29000,
             text: () => T(
-              '🛰️ Adım 6/6 — EGS-CC / ECSS Kategori B Yer Segmenti: Katman ihlali + simülatörsüz uydu telekomut prosedürü CI kapısında duruyor (pass^8 = %27,2)!',
-              '🛰️ Step 6/6 — EGS-CC / ECSS Cat-B Ground Segment: Layer skipping + unverified satellite telecommand procedure blocked in CI (pass^8 = 27.2%)!'
+              '🛰️ Adım 6/6 — EGS-CC esinli Q80 senaryosu: Kritiklik TBD ve doğrulama kanıtı eksik; örnek CI kapısı PR’ı durduruyor.',
+              '🛰️ Step 6/6 — EGS-CC-inspired Q80 scenario: Criticality TBD and verification evidence missing; the illustrative CI gate blocks the PR.'
             ),
             fn: runEgsCcScenario,
           },
@@ -1555,7 +1568,7 @@
         const g1Ok = state.defeaters.D1 && state.defeaters.D2;
         const g2Ok = state.defeaters.D3 && state.defeaters.D4;
         const c0Ok = state.defeaters.D5;
-        const g0Ok = g1Ok && g2Ok && c0Ok;
+        const g0Ok = g1Ok && g2Ok && c0Ok && !state.egsBlock;
 
         const g0 = { x: w * 0.34, y: 28, w: w * 0.44, h: 36 };
         const c0 = { x: w * 0.78, y: 28, w: w * 0.32, h: 36 };
@@ -1623,8 +1636,8 @@
           }
         }
 
-        drawBox(g0.x, g0.y, g0.w, g0.h, T('G0 · Üst İddia', 'G0 · Top Claim'), g0Ok ? T('Güvenle birleştirilebilir', 'Safe to merge') : T('BLOKE: Defeater açık!', 'BLOCKED: Open defeater!'), g0Ok ? p.emerald : p.rose, p.card, 8);
-        drawBox(c0.x, c0.y, c0.w, c0.h, T('C0 · Bağlam', 'C0 · Context'), T('Ödeme v2.4 · MCP', 'Payments v2.4 · MCP'), c0Ok ? p.cyan : p.rose, p.card, 14);
+        drawBox(g0.x, g0.y, g0.w, g0.h, T('G0 · Üst İddia', 'G0 · Top Claim'), g0Ok ? T('Güvenle birleştirilebilir', 'Safe to merge') : state.egsBlock ? T('BLOKE: Q80 bağlamı', 'BLOCKED: Q80 context') : T('BLOKE: Defeater açık!', 'BLOCKED: Open defeater!'), g0Ok ? p.emerald : p.rose, p.card, 8);
+        drawBox(c0.x, c0.y, c0.w, c0.h, T('C0 · Bağlam', 'C0 · Context'), state.egsBlock ? T('Q80 · Kritiklik TBD', 'Q80 · Criticality TBD') : T('Ödeme v2.4 · MCP', 'Payments v2.4 · MCP'), c0Ok ? p.cyan : p.rose, p.card, 14);
         drawBox(s0.x, s0.y, s0.w, s0.h, T('S0 · Her tehlike için argüman', 'S0 · Argument per hazard'), '', p.border, p.card, 4);
         drawBox(g1.x, g1.y, g1.w, g1.h, T('G1 · Tutarlılık', 'G1 · Consistency'), '', g1Ok ? p.emerald : p.rose, p.card, 6);
         drawBox(g2.x, g2.y, g2.w, g2.h, T('G2 · Yetkilendirme', 'G2 · Authorization'), '', g2Ok ? p.emerald : p.rose, p.card, 6);
@@ -1776,7 +1789,7 @@
           stopAutoDemo();
           state.promptInjLocalBlock = false;
           state.slopBlock = false;
-          state.egsBlock = false;
+          // Keep the Q80 evidence gate active until a different scenario is selected.
           state[key] = e.target.checked;
           if (key === 'sedBypass') state.defeaters.D1 = !e.target.checked;
           addLog(T('RİSK KARTI', 'RISK CARD'), labelFn() + (e.target.checked ? T(' aktif edildi.', ' enabled.') : T(' kapatıldı.', ' disabled.')), e.target.checked ? 'amber' : 'emerald');
