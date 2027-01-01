@@ -1,0 +1,23 @@
+@startuml
+title agent-sdlc-assurance-demonstrator - candidate logical view
+actor "AssuranceEngineer" as U
+participant "BrowserView" as A
+participant "EvidenceGate" as G
+participant "LifecycleEvaluator" as E
+participant "ReviewRecord" as R
+U -> A : submit LifecycleEvent
+A -> G : validate scope and constraints
+alt invalid or unknown
+G --> A : reject with reason
+A -> R : record rejected outcome
+A --> U : error or review required
+else admitted
+G --> A : admissible input
+A -> E : evaluateLifecycle(input)
+E -> E : risk matrix state and decision reducer
+E -> E : evidence dependency and defeater evaluator
+E --> A : AssuranceFinding and rationale
+A -> R : record outcome and source refs
+A --> U : result or blocked status
+end
+@enduml

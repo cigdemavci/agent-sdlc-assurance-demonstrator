@@ -1,0 +1,34 @@
+@startuml
+title agent-sdlc-assurance-demonstrator - candidate logical view
+class LifecycleEvent {
++String scope
++String revision
+}
+class AssuranceRule {
++String identity
+}
+class BrowserView {
++submit(input)
+}
+class EvidenceGate {
++validate(input)
+}
+class LifecycleEvaluator {
++evaluateLifecycle(input)
+}
+class AssuranceFinding {
++String status
++String rationale
+}
+class ReviewRecord {
++String sourceRef
++String runRef
+}
+BrowserView ..> LifecycleEvent : accepts
+BrowserView --> EvidenceGate : checks
+BrowserView --> LifecycleEvaluator : invokes after admission
+LifecycleEvaluator ..> AssuranceRule : operates on
+LifecycleEvaluator ..> AssuranceFinding : produces
+AssuranceFinding --> ReviewRecord : references
+EvidenceGate ..> ReviewRecord : rejection evidence
+@enduml

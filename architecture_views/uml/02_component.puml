@@ -1,0 +1,25 @@
+@startuml
+title agent-sdlc-assurance-demonstrator - candidate logical view
+actor "AssuranceEngineer" as U
+package "Local browser process" {
+component "BrowserView" as A
+component "EvidenceGate" as G
+component "LifecycleEvaluator" as E
+component "risk matrix state and decision reducer" as M
+component "evidence dependency and defeater evaluator" as X
+component "AssuranceFinding" as O
+component "educational boundary with synthetic labels" as T
+component "ReviewRecord" as R
+}
+U --> A
+A --> G
+G --> E : admitted
+G --> O : reject or unknown
+E --> M
+E --> X
+M --> O
+X --> O
+O --> T
+T --> R
+O --> U
+@enduml

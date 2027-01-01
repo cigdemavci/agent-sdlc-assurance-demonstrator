@@ -1,0 +1,19 @@
+@startuml
+title agent-sdlc-assurance-demonstrator - candidate logical view
+start
+:Receive LifecycleEvent;
+:EvidenceGate validates requirements;
+if (Admissible and sufficient?) then (yes)
+  :evaluateLifecycle;
+  if (Output satisfies constraints?) then (yes)
+    :Clearly distinguish simulation from deployed CI and standards conformity;
+    :Return result;
+  else (no or unknown)
+    :Reject or request evidence;
+  endif
+else (no or unknown)
+  :Reject or request evidence;
+endif
+:Record reason in ReviewRecord;
+stop
+@enduml

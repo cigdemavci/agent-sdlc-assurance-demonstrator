@@ -1,0 +1,18 @@
+@startuml
+title agent-sdlc-assurance-demonstrator - candidate logical view
+left to right direction
+rectangle "AssuranceEngineer" as U
+rectangle "Local browser process" {
+  usecase "1. Validate and normalize" as P1
+  usecase "2. evaluateLifecycle" as P2
+  usecase "3. Compose result" as P3
+  database "ReviewRecord (logical)" as D
+}
+U --> P1 : LifecycleEvent
+P1 --> P2 : admitted LifecycleEvent
+P1 --> P3 : invalid or missing evidence
+P2 --> P3 : AssuranceRule state
+P2 --> D : decision inputs and version
+P3 --> D : outcome and rationale
+P3 --> U : AssuranceFinding or error
+@enduml
